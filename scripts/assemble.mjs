@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+mkdirSync('worker',{recursive:true});
+const src=name=>readFileSync('source/'+name,'utf8');
+const core=src('engine.js').replace('export {engine};','');
+const part=(k,v)=>'const '+k+'='+JSON.stringify(v)+';\n';
+const agent=src('agent.py'),sha=createHash('sha256').update(agent).digest('hex');
+const local=src('qms_parallax_v041.py');
+if(local.includes("'''")||createHash('sha256').update(local).digest('hex')!==agent.match(/^RELEASE = "([a-f0-9]+)"/m)[1])throw Error('Local Parallax release mismatch');
+const journal=local.slice(local.indexOf('from contextlib import closing'),local.indexOf('SAFE_ERRORS = '))+local.slice(local.indexOf('SCHEMA = '),local.indexOf('def collect(path'));
+if(agent.split('# BEGIN JOURNAL\n')[1]?.split('# END JOURNAL')[0]!==journal)throw Error('Journal differs from local release');
+const alerts=src('alerts.py').replace('__LINK_SHA__',sha).replace('__PARALLAX_RELEASE__',()=>local);
+const browser=core+part('alertsChecksum',createHash('sha256').update(alerts).digest('hex'))+part('checksum',sha)+part('originBase',agent.match(/BASE = "(https:[^"]+)"/)[1])+src('client.js')+src('home.js');
+writeFileSync('worker/index.js',core+part('alertsText',alerts)+part('agentText',agent)+part('html',src('index.html'))+part('styles',src('orbit.css'))+part('client',browser)+src('node-api.js')+'\n'+src('server.js'));

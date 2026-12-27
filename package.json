@@ -1,0 +1,16 @@
+{
+  "name": "qms-parallax",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/assemble.mjs",
+    "validate": "node scripts/validate-artifact.mjs",
+    "test": "npm run build && npm run validate && node scripts/test.mjs && node scripts/link-test.mjs && node scripts/ui-test.mjs && python3 -I -B scripts/agent-test.py && python3 -I -B scripts/remove-test.py && python3 -I -B scripts/alerts-test.py && node scripts/integration.mjs && python3 -I -B scripts/journal-test.py && node scripts/mvp-test.mjs",
+    "dev": "npm run build && wrangler dev --local",
+    "check": "npm run build && wrangler deploy --dry-run --outdir dist",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

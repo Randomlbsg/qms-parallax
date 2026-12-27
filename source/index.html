@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0e15">
+<meta name="description" content="Live QMS Testnet 2 blocks, finality and RPC status. Monitor your own QMS node with one command.">
+<title>QMS Parallax · Network &amp; My Node</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/orbit.css">
+<script src="/orbit.js" defer></script>
+</head>
+<body class="a">
+<header class="mast"><div class="frame spread">
+<div class="brand"><i class="mark"></i><span><strong>QMS</strong> Parallax</span></div>
+<nav class="opts" id="tabs"><button id="netTab" data-i="network">Network</button><button id="myTab" data-i="mine">My Node</button></nav>
+<div class="flex"><button class="link" id="privacy" data-i="privacy"></button></div>
+</div></header>
+<main class="frame">
+<div class="spread kicker wrap"><span class="tiny" id="kicker"></span><span class="mono" id="stamp"></span></div>
+<section class="panel spread wrap" id="archive" hidden>
+ <div><h2>Historical demo · 26 Dec 2026</h2><p class="small">Anonymized operator data · 104 of 1,440 minutes sampled by 12:29:17 UTC<br>Reth and Casimir passed 104/104 checks · Public RPC passed 98/104</p></div>
+ <div class="demo-switch">
+  <p class="small">See how Parallax distinguishes a public RPC failure from a local node issue. Compare the incident and its recovery.</p>
+  <div class="opts"><button id="during">During timeout</button><button id="after">After recovery</button></div>
+ </div>
+</section>
+<section class="hero" id="hero">
+ <div class="info"><div class="signal" id="state"></div><h1 id="title" aria-live="polite">QMS Testnet 2</h1><p id="description"></p>
+ <ol id="journey" hidden>
+  <li data-i="one"></li><li data-i="two"></li><li data-i="three"></li><li data-i="run"></li>
+ </ol>
+ <div class="action" id="actions" hidden>
+  <button class="primary" id="monitor" hidden><span data-i="monitor"></span><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17M11 4L17 10L11 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="demo" hidden>View Demo</button>
+  <button class="primary" id="copy" hidden></button><button class="primary" id="run" hidden data-i="run"></button><button id="retry" hidden data-i="retry"></button>
+  <span id="time" role="status"></span>
+ </div>
+ <div id="setup" hidden>
+  <details id="commandBox"><summary data-i="show"></summary><pre id="command"></pre></details>
+  <p id="hint" role="status"></p>
+  <p class="small" data-i="safe"></p>
+  <div class="flex wrap links"><a href="https://docs.qms.finance/for-developers/run-a-node/" target="_blank" rel="noreferrer" data-i="guide"></a><a href="/agent.py" target="_blank" rel="noreferrer" data-i="source"></a></div>
+ </div>
+ </div>
+ <canvas id="orb" class="orb" aria-hidden="true"></canvas>
+ <details id="ports" hidden>
+  <summary><span data-i="ports"></span><span id="chosen"></span></summary>
+  <p class="small" id="portHelp"></p>
+  <div class="flex wrap controls">
+   <label>Reth RPC<input id="rethPort" type="text" placeholder="8545" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false"></label>
+   <label>Casimir API<input id="casimirPort" type="text" placeholder="5052" inputmode="numeric" autocomplete="off" maxlength="5" spellcheck="false"></label>
+   <button id="apply" data-i="apply" hidden></button>
+  </div>
+  <div id="portMessage" role="status"></div>
+  <pre id="portCode" hidden></pre>
+ </details>
+</section>
+<div id="error" role="alert" hidden></div>
+<div id="dashboard">
+ <div class="row" id="stats"></div>
+ <div class="stack sources">
+ <section class="panel"><div class="spread"><h2 id="left"></h2><span class="badge" id="leftBadge"></span></div><div id="leftData"></div></section>
+ <section class="panel"><div class="spread"><h2 id="right"></h2><span class="badge" id="rightBadge"></span></div><div id="rightData"></div></section>
+ </div>
+</div>
+<section id="evidence" class="panel" hidden>
+ <div class="spread wrap"><h2>Incident History</h2><button id="report">Copy Diagnostic Report</button></div>
+ <pre hidden id="plain"></pre>
+ <div id="eventList"></div><p class="small" id="eventNote"></p>
+ <details id="upgrade" hidden><summary>Update web agent</summary><p class="small">Run in the same terminal account to keep your browser link. This enables incident summaries over HTTPS.</p><pre id="updateText"></pre></details>
+</section>
+<section class="panel" id="mining" hidden>
+ <div class="spread wrap"><h2>PoUW Mining <span class="small">· Planned</span></h2><span class="small">Mining Dashboard · Mining Economics · Mining Alerts</span></div>
+ <p class="small">Support will follow once community mining opens and QMS publishes official tools and specifications.</p>
+</section>
+<details id="alerts" class="panel" hidden>
+ <summary><span data-i="alertsTitle"></span> <span class="small" data-i="optional"></span></summary>
+ <p class="small" data-i="alertsIntro"></p>
+ <ol>
+  <li><a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather ↗</a> <span data-i="alertsBot"></span></li>
+  <li><span data-i="alertsSetup"></span>
+   <div class="flex wrap"><button id="copyAlerts" data-i="copyAlerts"></button><a href="/alerts.py" target="_blank" rel="noreferrer" data-i="alertsSource"></a></div>
+   <details id="alertsCode"><summary data-i="show"></summary><pre id="alertsText"></pre></details>
+  </li>
+  <li data-i="alertsPair"></li>
+ </ol>
+ <p class="small" data-i="alertsLocal"></p>
+ <details id="alertsManage">
+  <summary data-i="alertsManage"></summary>
+  <p data-i="alertsRoot"></p>
+  <p><span data-i="alertsStatus"></span> <code>qms-parallax telegram-status</code></p>
+  <p><span data-i="alertsEnable"></span> <code>qms-parallax telegram-enable</code></p>
+  <p><span data-i="alertsOff"></span> <code>qms-parallax telegram-off</code></p>
+  <p data-i="alertsRotate"></p>
+ </details>
+</details>
+<div id="nodeTools" class="spread wrap" hidden><span class="small" data-i="browser"></span><div class="flex wrap"><button id="nodeSettings" data-i="settings"></button><button id="unlink" data-i="unlink"></button></div></div>
+<button class="primary" id="demoMonitor" hidden><span data-i="monitor"></span><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10H17M11 4L17 10L11 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<footer class="spread wrap"><span>QMS Parallax · <span data-i="ind"></span></span><div class="flex wrap"><a href="#faq" id="faqLink" aria-haspopup="dialog">FAQ</a><a href="#removeDialog" id="helpLink" data-i="help" hidden></a><a id="guideLink" href="https://docs.qms.finance/for-developers/run-a-node/" target="_blank" rel="noreferrer" data-i="docs"></a><a href="https://status.testnet.qms.finance/" target="_blank" rel="noreferrer" data-i="status"></a><a href="https://testnet.qmsscan.io" target="_blank" rel="noreferrer">QMS Scan</a></div></footer>
+</main>
+<dialog id="faq" aria-labelledby="faqHeading">
+ <div class="spread"><h2 id="faqHeading">FAQ</h2><button id="closeFaq" class="cross" aria-label="Close FAQ" autofocus>×</button></div>
+ <div class="faq-list">
+  <details><summary>Do I need a QMS node to use Parallax?</summary><p>No. Network and View Demo are available to everyone. You only need a running QMS Testnet 2 node to use My Node.</p></details>
+  <details><summary>How do I connect my node?</summary><p>Open My Node, copy the installation command and run it in your node’s terminal. Keep the browser open until the connection is established.</p></details>
+  <details><summary>What data does Parallax collect?</summary><p>Block heights, synchronization status, finality, hash comparison and recent incident summaries. The website does not collect private keys, passwords, bot tokens or raw logs.</p></details>
+  <details><summary>What if the public RPC is unavailable?</summary><p>Parallax distinguishes a failed public RPC check from local node problems. A failed check alone does not confirm a network outage.</p></details>
+  <details><summary>How often is my node checked?</summary><p>The agent collects measurements every minute. Outdated or missing readings are marked as Stale or Offline.</p></details>
+  <details><summary>How do I set up Telegram alerts?</summary><p>After connecting your node, open Telegram Alerts and follow the instructions to create your own bot. Credentials stay on your node. A completely offline server cannot send alerts.</p></details>
+  <details><summary>How do I disconnect or uninstall the agent?</summary><p>Use Disconnect to revoke access and delete your web data. Uninstall instructions are available in Help. Your QMS node, local history and Telegram alerts remain unaffected.</p></details>
+  <details><summary>When will PoUW mining monitoring be available?</summary><p>Mining support is planned once community mining opens and QMS publishes official tools and specifications.</p></details>
+ </div>
+</dialog>
+<dialog id="modal" aria-labelledby="dt"><div class="spread"><h2 id="dt" data-i="privacy"></h2><button id="close" class="cross" aria-label="Close">×</button></div><div id="content"></div></dialog>
+<dialog id="removeDialog" aria-labelledby="removeHeading"><div class="spread"><h2 id="removeHeading"></h2><button id="closeRemove" class="cross" aria-label="Close">×</button></div>
+<div id="removePanel">
+ <div class="panel">
+  <h3 data-i="remove"></h3>
+  <p data-i="removeScope"></p>
+  <p data-i="removeSteps"></p>
+  <div class="flex wrap">
+   <button id="copyRemove" data-i="copyRemove"></button>
+   <button id="copyDry" data-i="copyDry"></button>
+   <span id="removeNote" role="status"></span>
+  </div>
+  <details id="removeCode"><summary data-i="showRemove"></summary><pre id="removeText"></pre></details>
+  <a href="/agent.py" target="_blank" rel="noreferrer" data-i="source"></a>
+ </div>
+</div>
+</dialog>
+<noscript>Enable JavaScript to see QMS data.</noscript>
+</body></html>

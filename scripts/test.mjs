@@ -1,0 +1,48 @@
+import {engine} from '../source/engine.js';
+import assert from 'node:assert/strict';
+import worker from '../worker/index.js';
+const api=engine();
+const h='0x'+'ab'.repeat(32);
+const now=Date.now(),clock=Math.floor(now/1000);
+const base=(n=97)=>({chain:{value:19480},head:{value:{height:n,time:clock-7}},final:{value:{height:n-2,hash:h,time:clock-27}},ended:now});
+const good={b0:base(),s0:base(),b:base(100),s:base(100),ws:{value:19480},scan:{value:{match:true}}};
+const check=(patch,code)=>assert.equal(api.verdict({...good,...patch}),code);
+check({},'good');check({s:base(100),b:base(99),common:{match:true}},'good');check({common:{match:false}},'conflict');
+check({b:{chain:{value:1}}},'chain');
+check({b:{chain:{error:'HTTP 429'}}},'limit');
+check({s:{error:'timeout'}},'server');
+check({b:{head:{error:'HTTP 403'}}},'browser');
+check({s:{},b:{}},'unknown');
+check({b0:base(100)},'flat');
+check({b0:base(101)},'lower');
+check({b0:{}},'partial');
+check({scan:{value:{match:false}}},'conflict');
+check({s:base(125)},'gap');
+check({s:{...base(100),final:base(97).final}},'final');
+check({ws:{error:'timeout'}},'extra');
+check({b:{...base(100),head:{value:{height:100,time:clock-121}}}},'age');
+check({b:{...base(100),final:{value:{height:98,hash:'0x'+'11'.repeat(32)}}}},'conflict');
+check({b0:base(96),b:base(99),scan:null},'different');
+assert.throws(()=>api.quantity('0xzz'));assert.throws(()=>api.block({number:'0x10',timestamp:'0x10',hash:'0x1'}));
+let calls=0;
+globalThis.fetch=async (url,opt)=>{
+ calls++;
+ if(url.startsWith('https://testnet.qmsscan.io/')){assert(url.endsWith('/98'));return Response.json({height:98,hash:h})}
+ assert.equal(url,api.RPC);assert.equal(opt.credentials,'omit');
+ const {id,method}=JSON.parse(opt.body);
+ assert(['eth_getBlockByNumber','eth_chainId'].includes(method));
+ return Response.json({id,jsonrpc:'2.0',result:id===1?'0x4c18':{number:id===2?'0x64':'0x62',hash:h,timestamp:'0x'+clock.toString(16)}})
+};
+let req=(route,origin='https://demo.test')=>new Request('https://demo.test'+route,{method:'POST',headers:{'X-Orbit':'check',Origin:origin}});
+assert.equal((await worker.fetch(req('/api/verify','https://other.test'))).status,403);
+assert.equal((await worker.fetch(req('/api/other'))).status,404);
+const resp=await worker.fetch(req('/api/verify'));let data=await resp.json();assert.equal(data.scan.value.match,true);assert.equal(data.obs.chain.value,19480);
+assert.equal(calls,4);assert.equal((await worker.fetch(req('/api/check'))).status,200);assert.equal(calls,4);
+globalThis.fetch=async(url,opts)=>{const payload=JSON.parse(opts.body);assert.equal(payload.params[0],'0x60');return Response.json({id:payload.id,jsonrpc:'2.0',result:{number:'0x60',hash:h,timestamp:'0x77'}})};
+assert.equal((await api.at(base(100),96)).value.height,96);
+assert.equal(await api.at(base(100),1),null);
+globalThis.fetch=async()=>Response.json({jsonrpc:'2.0',id:1,result:'0x1'});
+const wrong=await api.probe();assert.equal(wrong.chain.value,1);assert.equal(wrong.head,undefined);
+globalThis.fetch=async()=>Response.json({jsonrpc:'2.0',id:1,error:{code:-32000,message:'PRIVATE RAW PROVIDER TEXT'}});
+const err=await api.probe();assert.equal(err.chain.error,'RPC -32000');assert(!JSON.stringify(err).includes('PRIVATE'));
+console.log('18 verdict cases, response validation, route protection, cache, provider error filtering OK');
